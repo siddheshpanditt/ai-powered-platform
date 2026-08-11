@@ -1,0 +1,6 @@
+import { body } from 'express-validator';
+
+export const loginValidator = [
+  body('email').isEmail().normalizeEmail().withMessage('Valid email required'),
+  body('password').notEmpty().withMessage('Password required'),
+];

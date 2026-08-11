@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Mini ERP + CRM API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://localhost:5001" },
+    { "key": "TOKEN", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["const r = pm.response.json(); if(r.data?.token) pm.collectionVariables.set('TOKEN', r.data.token);"] } }],
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"admin@example.com\",\"password\":\"Password@123\"}" }
+          }
+        },
+        {
+          "name": "Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/api/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/customers?page=1&limit=10", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "List Customers (Search)",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/customers?search=Kumar&status=ACTIVE", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Get Customer",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/customers/1", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/customers",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"customerName\":\"Test Customer\",\"mobileNumber\":\"9876543210\",\"email\":\"test@example.com\",\"businessName\":\"Test Corp\",\"customerType\":\"WHOLESALE\",\"address\":\"123 Test Street, Mumbai\",\"status\":\"LEAD\"}" }
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/customers/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"customerName\":\"Updated Customer\",\"mobileNumber\":\"9876543210\",\"customerType\":\"WHOLESALE\",\"address\":\"456 New Street\",\"status\":\"ACTIVE\"}" }
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": { "method": "DELETE", "url": "{{BASE_URL}}/api/customers/1", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Add Follow-up Note",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/customers/1/follow-up-notes",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"note\":\"Called customer. Interested in bulk order.\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/products?page=1&limit=10", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "List Low Stock Products",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/products?lowStock=true", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Get Product",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/products/1", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/products",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productName\":\"New Bearing\",\"sku\":\"BRG-NEW-001\",\"category\":\"Bearings\",\"unitPrice\":350,\"currentStock\":100,\"minimumStockAlertQuantity\":15,\"warehouseLocation\":\"A-02-01\"}" }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "url": "{{BASE_URL}}/api/products/1",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productName\":\"Updated Bearing\",\"sku\":\"PROD-001\",\"category\":\"Bearings\",\"unitPrice\":275,\"minimumStockAlertQuantity\":25}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stock",
+      "item": [
+        {
+          "name": "Get Stock Movements",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/products/stock-movements?page=1&limit=20", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Add Stock Movement (IN)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/products/stock-movements",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":1,\"quantityChanged\":50,\"movementType\":\"IN\",\"reason\":\"Purchase order PO-2024-001\"}" }
+          }
+        },
+        {
+          "name": "Add Stock Movement (OUT)",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/products/stock-movements",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"productId\":1,\"quantityChanged\":10,\"movementType\":\"OUT\",\"reason\":\"Manual adjustment\"}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Challans",
+      "item": [
+        {
+          "name": "List Challans",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/challans?page=1&limit=10", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Get Challan",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/challans/1", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Create Draft Challan",
+          "request": {
+            "method": "POST",
+            "url": "{{BASE_URL}}/api/challans",
+            "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"customerId\":1,\"items\":[{\"productId\":1,\"quantity\":5},{\"productId\":3,\"quantity\":2}]}" }
+          }
+        },
+        {
+          "name": "Confirm Challan",
+          "request": { "method": "PATCH", "url": "{{BASE_URL}}/api/challans/1/confirm", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        },
+        {
+          "name": "Cancel Challan",
+          "request": { "method": "PATCH", "url": "{{BASE_URL}}/api/challans/1/cancel", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/api/dashboard", "header": [{ "key": "Authorization", "value": "Bearer {{TOKEN}}" }] }
+        }
+      ]
+    }
+  ]
+}

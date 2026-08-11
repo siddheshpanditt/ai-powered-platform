@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES
+  WAREHOUSE
+  ACCOUNTS
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+  DISTRIBUTOR
+}
+
+enum CustomerStatus {
+  LEAD
+  ACTIVE
+  INACTIVE
+}
+
+enum MovementType {
+  IN
+  OUT
+}
+
+enum ChallanStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(SALES)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  followUpNotes  FollowUpNote[]
+  stockMovements StockMovement[]
+  challans       SalesChallan[]
+
+  @@index([email])
+}
+
+model Customer {
+  id            Int            @id @default(autoincrement())
+  customerName  String
+  mobileNumber  String
+  email         String?
+  businessName  String?
+  gstNumber     String?
+  customerType  CustomerType   @default(RETAIL)
+  address       String         @db.Text
+  status        CustomerStatus @default(LEAD)
+  followUpDate  DateTime?
+  notes         String?        @db.Text
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  followUpNotes FollowUpNote[]
+  challans      SalesChallan[]
+
+  @@index([customerName])
+  @@index([status])
+  @@index([mobileNumber])
+}
+
+model FollowUpNote {
+  id         Int      @id @default(autoincrement())
+  customerId Int
+  note       String   @db.Text
+  createdById Int
+  createdAt  DateTime @default(now())
+
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdBy User     @relation(fields: [createdById], references: [id])
+
+  @@index([customerId])
+}
+
+model Product {
+  id                       Int      @id @default(autoincrement())
+  productName              String
+  sku                      String   @unique
+  category                 String
+  unitPrice                Decimal  @db.Decimal(10, 2)
+  currentStock             Int      @default(0)
+  minimumStockAlertQuantity Int     @default(10)
+  warehouseLocation        String?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  stockMovements  StockMovement[]
+  challanItems    SalesChallanItem[]
+
+  @@index([sku])
+  @@index([category])
+  @@index([currentStock])
+}
+
+model StockMovement {
+  id              Int          @id @default(autoincrement())
+  productId       Int
+  quantityChanged Int
+  movementType    MovementType
+  reason          String
+  createdById     Int
+  createdAt       DateTime     @default(now())
+
+  product   Product @relation(fields: [productId], references: [id])
+  createdBy User    @relation(fields: [createdById], references: [id])
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model SalesChallan {
+  id            Int           @id @default(autoincrement())
+  challanNumber String        @unique
+  customerId    Int
+  status        ChallanStatus @default(DRAFT)
+  totalQuantity Int           @default(0)
+  createdById   Int
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  customer  Customer           @relation(fields: [customerId], references: [id])
+  createdBy User               @relation(fields: [createdById], references: [id])
+  items     SalesChallanItem[]
+
+  @@index([challanNumber])
+  @@index([status])
+  @@index([customerId])
+}
+
+model SalesChallanItem {
+  id                  Int     @id @default(autoincrement())
+  challanId           Int
+  productId           Int
+  productNameSnapshot String
+  skuSnapshot         String
+  unitPriceSnapshot   Decimal @db.Decimal(10, 2)
+  quantity            Int
+  totalPrice          Decimal @db.Decimal(10, 2)
+
+  challan  SalesChallan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  product  Product      @relation(fields: [productId], references: [id])
+
+  @@index([challanId])
+}
